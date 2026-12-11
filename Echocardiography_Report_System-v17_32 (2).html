@@ -1,0 +1,3360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echocardiography Report System - Dr Ahmad Himdad</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #eef2f7;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      color: #000000;
+    }
+
+    /* Top Control Bar (Hidden when printing) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #102a43;
+      color: #ffffff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #2b6cb0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .toolbar-subtitle {
+      font-size: 11.5px;
+      color: #bcccdc;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary {
+      background: #2b6cb0;
+      border-color: #3182ce;
+    }
+
+    .btn-primary:hover {
+      background: #2c5282;
+    }
+
+    .btn-archive {
+      background: #1b4332;
+      border-color: #2d6a4f;
+    }
+
+    .btn-archive:hover {
+      background: #235340;
+    }
+
+    .count-badge {
+      background: #d8f3dc;
+      color: #081c15;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .toolbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-select-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .toolbar-select-box select {
+      background: #1e3a5f;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 2px;
+    }
+
+    .panel-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel-close-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e0;
+      background: #f8fafc;
+      color: #102a43;
+      cursor: pointer;
+    }
+
+    .panel-close-btn:hover {
+      background: #edf2f7;
+    }
+
+    /* Quick Findings Drawer (Hidden when printing) */
+    .quick-drawer {
+      display: none;
+      max-width: 920px;
+      margin: 14px auto 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .quick-drawer.open {
+      display: block;
+    }
+
+    .quick-drawer-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #102a43;
+      margin-bottom: 8px;
+    }
+
+    .quick-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 8px;
+      margin-bottom: 5px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: #ebf8ff;
+      color: #2b6cb0;
+      border: 1px solid #bee3f8;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: #bee3f8;
+    }
+
+    .chip.warn-chip {
+      background: #fffaf0;
+      color: #9c4221;
+      border-color: #fbd38d;
+    }
+
+    .chip.warn-chip:hover {
+      background: #feebc8;
+    }
+
+    .chip.severe-chip {
+      background: #fff5f5;
+      color: #9b2c2c;
+      border-color: #feb2b2;
+    }
+
+    .chip.severe-chip:hover {
+      background: #fed7d7;
+    }
+
+    /* Saved Reports Archive & Research Panel (Hidden when printing) */
+    .archive-panel {
+      display: none;
+      max-width: 1060px;
+      margin: 16px auto 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .archive-panel.open {
+      display: block;
+    }
+
+    .archive-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .archive-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #102a43;
+    }
+
+    .archive-sub {
+      font-size: 12px;
+      color: #4a5568;
+      margin-top: 2px;
+    }
+
+    .archive-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e0;
+      background: #f8fafc;
+      color: #102a43;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: #edf2f7;
+    }
+
+    .tool-btn.danger {
+      color: #9b2c2c;
+      border-color: #feb2b2;
+      background: #fff5f5;
+    }
+
+    .tool-btn.danger:hover {
+      background: #fed7d7;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .advanced-filter-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.7fr 0.8fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .filter-label-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a5568;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .search-grid,
+      .advanced-filter-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .search-input,
+    .filter-select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #1a202c;
+      background: #ffffff;
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: #2b6cb0;
+      box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.15);
+    }
+
+    .research-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0f7ff;
+      border: 1px solid #bee3f8;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: #102a43;
+    }
+
+    .archive-table-wrap {
+      overflow-x: auto;
+      max-height: 340px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+    }
+
+    table.archive-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.archive-table th,
+    table.archive-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.archive-table th {
+      position: sticky;
+      top: 0;
+      background: #edf2f7;
+      color: #102a43;
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    table.archive-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #edf2f7;
+      color: #2d3748;
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+
+    .pill.abnormal-pill {
+      background: #fed7d7;
+      color: #9b2c2c;
+    }
+
+    .pill.normal-pill {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid #cbd5e0;
+      background: #ffffff;
+      color: #1a202c;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #edf2f7;
+    }
+
+    .mini-btn.load-btn {
+      border-color: #90cdf4;
+      background: #ebf8ff;
+      color: #2b6cb0;
+    }
+
+    .mini-btn.del-btn {
+      border-color: #feb2b2;
+      background: #fff5f5;
+      color: #c53030;
+    }
+
+    .toast-bar {
+      display: none;
+      max-width: 820px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: #22543d;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .toast-bar.visible {
+      display: block;
+    }
+
+    /* Paper Sheet - Sized to fill a single A4 sheet cleanly */
+    .page-wrapper {
+      padding: 16px 12px 32px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .report-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 8mm 12mm 8mm;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    /* Clinic / Doctor Top-Left Letterhead with Bigger Logo */
+    .clinic-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #102a43;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+
+    .doctor-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-slot {
+      width: 112px;
+      height: 112px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px dashed transparent;
+      transition: border-color 0.15s ease;
+    }
+
+    .logo-slot:hover {
+      border-color: #2b6cb0;
+    }
+
+    .logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .logo-slot.has-custom-logo svg {
+      display: none;
+    }
+
+    .logo-slot.has-custom-logo img {
+      display: block;
+    }
+
+    .doctor-info {
+      line-height: 1.25;
+    }
+
+    .doctor-name {
+      font-size: 21px;
+      font-weight: bold;
+      color: #102a43;
+      letter-spacing: 0.2px;
+    }
+
+    .doctor-specialty {
+      font-size: 14.5px;
+      font-weight: bold;
+      color: #2b6cb0;
+      margin-top: 2px;
+    }
+
+    .logo-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .logo-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e0;
+      background: #f8fafc;
+      color: #102a43;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .logo-btn:hover {
+      background: #edf2f7;
+    }
+
+    /* Chronic Medical Conditions Bar (Screen-Only, Hidden on Print) */
+    .chronic-bar {
+      margin: 6px 0 8px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chronic-bar-label {
+      font-weight: 700;
+      color: #102a43;
+      white-space: nowrap;
+    }
+
+    .chronic-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .chronic-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #1a202c;
+      user-select: none;
+    }
+
+    .chronic-check:hover {
+      background: #ebf8ff;
+      border-color: #90cdf4;
+    }
+
+    .chronic-check input[type="checkbox"] {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .chronic-other-input {
+      border: 1px solid #cbd5e0;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+      min-width: 170px;
+      flex: 1;
+      background: #ffffff;
+      color: #1a202c;
+    }
+
+    .chronic-other-input:focus {
+      outline: none;
+      border-color: #2b6cb0;
+    }
+
+    .chronic-item-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      border-radius: 999px;
+      padding: 2px 7px 2px 9px;
+    }
+
+    .chronic-item-wrap:hover {
+      background: #ebf8ff;
+      border-color: #90cdf4;
+    }
+
+    .chronic-item-wrap .chronic-check {
+      background: transparent;
+      border: none;
+      padding: 1px 2px;
+    }
+
+    .chronic-item-wrap .chronic-check:hover {
+      background: transparent;
+    }
+
+    .chronic-item-duration {
+      border: 1px solid #cbd5e0;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      width: 82px;
+      background: #f8fafc;
+      color: #1a202c;
+    }
+
+    .chronic-item-duration:focus {
+      outline: none;
+      border-color: #2b6cb0;
+      background: #ffffff;
+    }
+
+    /* Header Section */
+    .header-grid {
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .field-label {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .inline-input,
+    .inline-select {
+      border: none;
+      border-bottom: 1px dashed #cbd5e0;
+      font-family: inherit;
+      font-size: inherit;
+      color: #000000;
+      background: transparent;
+      padding: 0 3px;
+      width: 100%;
+      outline: none;
+    }
+
+    .inline-input:focus,
+    .inline-select:focus {
+      background: #f0f7ff;
+      border-bottom: 1px solid #2b6cb0;
+    }
+
+    .date-picker-hidden {
+      font-size: 11px;
+      color: #4a5568;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      padding: 0 3px;
+      margin-left: 4px;
+    }
+
+    /* Cardiac Chambers Table */
+    table.echo-table {
+      width: 100%;
+      margin: 8px auto 10px;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    table.echo-table th,
+    table.echo-table td {
+      border: 1px solid #000000;
+      padding: 4px 8px;
+      vertical-align: middle;
+    }
+
+    table.echo-table th {
+      font-weight: bold;
+      text-align: left;
+      background-color: #f8fafc;
+    }
+
+    table.echo-table th.center,
+    table.echo-table td.center {
+      text-align: center;
+    }
+
+    .measure-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      color: #000000;
+      outline: none;
+      padding: 0;
+    }
+
+    .measure-input:focus {
+      background: #ebf8ff;
+    }
+
+    .measure-input.abnormal {
+      color: #c53030;
+      background: #fff5f5;
+    }
+
+    /* Sections I - VI */
+    .section-block {
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-weight: bold;
+    }
+
+    .editable-line {
+      display: inline-block;
+      min-width: 110px;
+      outline: none;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .editable-line:focus {
+      background: #f0f7ff;
+    }
+
+    .sub-line {
+      margin-left: 0;
+      margin-top: 2px;
+    }
+
+    .top-right-date-box {
+      text-align: right;
+      font-size: 13.5px;
+      line-height: 1.3;
+      color: #102a43;
+      max-width: 210px;
+    }
+
+    .top-right-date-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #2b6cb0;
+      margin-bottom: 2px;
+    }
+
+    /* Conclusion */
+    .conclusion-block {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      border-left: 3.5px solid #102a43;
+      background-color: #f8fafc;
+    }
+
+    .conclusion-title {
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .conclusion-box {
+      min-height: 38px;
+      outline: none;
+      padding: 2px 4px;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1.35;
+    }
+
+    .conclusion-box:focus {
+      background: #f0f7ff;
+    }
+
+    /* Footer */
+    .footer-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      font-weight: bold;
+    }
+
+    .footer-signature {
+      line-height: 1.25;
+    }
+
+    /* Full A4 Single-Page Print Styles */
+    @page {
+      size: A4 portrait;
+      margin: 7mm 9mm;
+    }
+
+    @media print {
+      html,
+      body {
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+      }
+
+      .toolbar,
+      .quick-drawer,
+      .archive-panel,
+      .settings-panel,
+      .toast-bar,
+      .no-print {
+        display: none !important;
+      }
+
+      .page-wrapper {
+        padding: 0;
+        margin: 0;
+      }
+
+      .report-sheet {
+        width: 100%;
+        min-height: 280mm;
+        box-shadow: none;
+        padding: 0;
+        font-size: 15.6px;
+        line-height: 1.36;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .logo-slot {
+        width: 114px;
+        height: 114px;
+        border: none !important;
+      }
+
+      .header-row {
+        margin-bottom: 4px;
+      }
+
+      table.echo-table {
+        width: 100%;
+        font-size: 14.2px;
+        line-height: 1.2;
+        margin: 6px auto 9px;
+      }
+
+      table.echo-table th,
+      table.echo-table td {
+        padding: 3px 7px;
+      }
+
+      .measure-input {
+        font-size: 14.2px;
+      }
+
+      .section-block {
+        margin-bottom: 7px;
+      }
+
+      .conclusion-block {
+        margin-top: 8px;
+        margin-bottom: 10px;
+        padding: 5px 8px;
+        border-left: 3px solid #000000;
+        background-color: transparent !important;
+      }
+
+      .conclusion-title {
+        font-size: 17.5px;
+      }
+
+      .conclusion-box {
+        font-size: 17.5px;
+        font-weight: bold;
+      }
+
+      .top-right-date-label {
+        color: #000000;
+      }
+
+      .footer-row {
+        margin-top: 14px;
+      }
+
+      .inline-input,
+      .inline-select {
+        border-bottom: none;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .measure-input.abnormal {
+        color: #000000 !important;
+        background: transparent !important;
+      }
+
+      table.echo-table th {
+        background-color: transparent !important;
+      }
+    }
+  
+    .settings-panel {
+      display: none;
+      max-width: 980px;
+      margin: 16px auto 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .settings-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+
+    .settings-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #102a43;
+      margin-bottom: 8px;
+    }
+
+    .template-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+
+  
+    .manual-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .manual-editor-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .manual-field-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .manual-field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4a5568;
+      margin-bottom: 2px;
+    }
+
+    .manual-field-input {
+      width: 100%;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 12px;
+      color: #1a202c;
+    }
+
+    .manual-sections-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .manual-sections-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Control Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left-group">
+      <div class="toolbar-brand">
+        <div class="toolbar-icon">&#9825;</div>
+        <div>
+          <div class="toolbar-title">Echocardiography Report System</div>
+          <div class="toolbar-subtitle">Dr Ahmad Himdad &bull; Auto-date, saves &amp; resets after print</div>
+        </div>
+      </div>
+      <div class="toolbar-select-box">
+        <label for="templateSelect">Template:</label>
+        <select id="templateSelect" onchange="switchTemplate(this.value)"></select>
+        <button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="toggleTemplateSettings()">&#9881; Settings</button>
+        <button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="openSelectedTemplateInEditor()">&#9998; Edit</button>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" class="btn" onclick="toggleDrawer()">&#10024; Quick Findings</button>
+      <button type="button" class="btn btn-archive" onclick="toggleArchive()">
+        &#128269; Saved &amp; Research <span id="savedCountBadge" class="count-badge">0</span>
+      </button>
+      <span class="toolbar-divider"></span>
+      <button type="button" class="btn" onclick="saveCurrentReport(true)">&#128190; Save</button>
+      <button type="button" class="btn" onclick="resetToNormal(true)">&#8635; Reset</button>
+      <button type="button" class="btn" onclick="printOnly()">&#128424; Print</button>
+      <button type="button" class="btn btn-primary" onclick="printAndReset()">&#128424; Print, Save &amp; Reset</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBar" class="toast-bar"></div>
+
+
+
+  <!-- Template Settings Panel -->
+  <div id="templateSettingsPanel" class="settings-panel">
+    <div class="archive-header">
+      <div>
+        <div class="archive-title">Template Settings</div>
+        <div class="archive-sub">Switch active templates, choose your default startup template, or save your own custom templates from the current sheet.</div>
+      </div>
+      <div class="archive-tools">
+        <button type="button" class="tool-btn" onclick="toggleTemplateSettings()">Close</button>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="settings-card">
+        <div class="settings-card-title">Default Startup &amp; Reset Template</div>
+        <label class="filter-label-mini">Default Template on Load / Reset</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+          <select id="defaultTemplateSelect" class="filter-select"></select>
+          <button type="button" class="tool-btn" onclick="saveDefaultTemplateSetting()">Set Default</button>
+        </div>
+        <div id="defaultTemplateStatus" style="font-size:12px;color:#2b6cb0;font-weight:600;"></div>
+
+        <div class="settings-card-title" style="margin-top:14px;">Quick Snapshot from Current Sheet</div>
+        <label class="filter-label-mini">New Template Name</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="newTemplateNameInput" class="search-input" placeholder="e.g. Dr. Himdad Normal Echo" />
+          <button type="button" class="tool-btn" onclick="saveCurrentAsTemplate()">Save Snapshot</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-title">Available Templates</div>
+        <div id="templateManagerList"></div>
+      </div>
+    </div>
+
+    <div id="manualEditorCard" class="settings-card" style="margin-top:14px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div class="settings-card-title" style="margin-bottom:0;">Manual Template Builder / Editor</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="tool-btn" onclick="loadTemplateIntoManualEditor('standard_normal')">Load Normal Values</button>
+          <button type="button" class="tool-btn" onclick="loadCurrentSheetIntoManualEditor()">Copy Current Sheet</button>
+          <button type="button" class="tool-btn" onclick="clearManualEditor()">New Blank Custom Template</button>
+          <button type="button" class="tool-btn" onclick="wipeManualEditorCompletely()">Wipe All Fields Empty</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <input type="hidden" id="editingTemplateKey" value="" />
+        <div style="flex:1;">
+          <label class="manual-field-label">Template Name</label>
+          <input type="text" id="manualTplName" class="manual-field-input" placeholder="Enter custom template name..." />
+        </div>
+        <div style="align-self:end;display:flex;gap:6px;">
+          <button type="button" class="tool-btn" style="background:#2b6cb0;color:#ffffff;border-color:#2b6cb0;" onclick="saveManualTemplate()">&#128190; Save Template Changes</button>
+        </div>
+      </div>
+
+      <div class="manual-field-label">Measurements</div>
+      <div class="manual-editor-grid" id="manualMeasurementsGrid">
+        <div class="manual-field-box"><label class="manual-field-label">Aorta (30-37)</label><input type="text" id="man_m_aorta" class="manual-field-input" value="32" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">AV Annulus (15-26)</label><input type="text" id="man_m_av" class="manual-field-input" value="17" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">RA (15-22)</label><input type="text" id="man_m_ra" class="manual-field-input" value="19" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">LA (19-40)</label><input type="text" id="man_m_la" class="manual-field-input" value="35" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">RV (9-26)</label><input type="text" id="man_m_rv" class="manual-field-input" value="14" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">IVSd (6-11)</label><input type="text" id="man_m_ivsd" class="manual-field-input" value="10" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">LVED (37-56)</label><input type="text" id="man_m_lved" class="manual-field-input" value="45" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">LVES (25-37)</label><input type="text" id="man_m_lves" class="manual-field-input" value="32" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">PWT (6-9)</label><input type="text" id="man_m_pwt" class="manual-field-input" value="8" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">EF (57-75)</label><input type="text" id="man_m_ef" class="manual-field-input" value="65" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">FS% (34-44%)</label><input type="text" id="man_m_fs" class="manual-field-input" value="" /></div>
+      </div>
+
+      <div class="manual-field-label" style="margin-top:6px;">Sections I &ndash; VI &amp; Conclusion</div>
+      <div class="manual-sections-grid">
+        <div class="manual-field-box"><label class="manual-field-label">I - LV</label><input type="text" id="man_sec_lv" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">I - LA</label><input type="text" id="man_sec_la" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">II - RV</label><input type="text" id="man_sec_rv" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">II - RA</label><input type="text" id="man_sec_ra" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">III - Aortic &amp; Pulmonary</label><input type="text" id="man_sec_aorta_pulm" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">IV - MV</label><input type="text" id="man_sec_mv" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">IV - TV</label><input type="text" id="man_sec_tv" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">IV - AV</label><input type="text" id="man_sec_av" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">IV - PV</label><input type="text" id="man_sec_pv" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">V - Pericardium</label><input type="text" id="man_sec_peri" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">VI - Shunts / Congenital</label><input type="text" id="man_sec_shunts" class="manual-field-input" /></div>
+        <div class="manual-field-box"><label class="manual-field-label">Conclusion</label><input type="text" id="man_sec_conclusion" class="manual-field-input" /></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
+        <button type="button" class="tool-btn" onclick="toggleTemplateSettings()">Cancel / Close</button>
+        <button type="button" class="tool-btn" style="background:#2b6cb0;color:#ffffff;border-color:#2b6cb0;padding:7px 14px;" onclick="saveManualTemplate()">&#128190; Save Changes to Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Reports Archive & Research Panel -->
+  <div id="archivePanel" class="archive-panel">
+    <div class="archive-header">
+      <div>
+        <div class="archive-title">Saved Reports Archive &amp; Clinical Research</div>
+        <div class="archive-sub">Reports save automatically when clicking "Print &amp; Reset to Normal" or "Save Report". Filter by diagnosis, measurement values, or date range for research.</div>
+      </div>
+      <div class="archive-tools">
+        <button type="button" class="tool-btn" onclick="exportReportsJSON()">Export Backup (.json)</button>
+        <button type="button" class="tool-btn" style="background:#1b4332;color:#ffffff;border-color:#2d6a4f;" onclick="exportResearchExcel()">&#128202; Export Excel (.xlsx)</button>
+        <button type="button" class="tool-btn" onclick="document.getElementById('importFileInput').click()">Import Backup</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importReportsJSON(event)" />
+        <button type="button" class="tool-btn danger" onclick="clearAllReports()">Clear All</button>
+        <button type="button" class="panel-close-btn" onclick="toggleArchive()">&#10005; Close</button>
+      </div>
+    </div>
+
+    <div class="search-grid">
+      <input
+        type="text"
+        id="researchSearch"
+        class="search-input"
+        placeholder="Search name, doctor, conclusion, LV/RV/valves, or text..."
+        oninput="renderArchive()"
+      />
+      <select id="filterStudyType" class="filter-select" onchange="renderArchive()">
+        <option value="all">All Studies</option>
+        <option value="normal">Normal Echo Only</option>
+        <option value="abnormal">Abnormal / Findings Only</option>
+      </select>
+      <select id="filterFinding" class="filter-select" onchange="renderArchive()">
+        <option value="all">All Diagnoses / Findings</option>
+        <option value="lvh">LVH (Left Ventricular Hypertrophy)</option>
+        <option value="diastolic">Diastolic Dysfunction</option>
+        <option value="mr">Mitral Regurgitation (MR)</option>
+        <option value="tr">Tricuspid Regurgitation (TR)</option>
+        <option value="ar">Aortic Regurgitation (AR)</option>
+        <option value="as">Aortic Stenosis (AS)</option>
+        <option value="rwma">RWMA</option>
+        <option value="effusion">Pericardial Effusion</option>
+      </select>
+      <select id="filterGender" class="filter-select" onchange="renderArchive()">
+        <option value="all">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+
+    <div class="advanced-filter-grid">
+      <div>
+        <span class="filter-label-mini">Measurement Filter</span>
+        <select id="filterMetricKey" class="filter-select" onchange="renderArchive()">
+          <option value="none">Any Measurement</option>
+          <option value="m_ef">Ejection Fraction (EF%)</option>
+          <option value="m_lved">LVED Dimension</option>
+          <option value="m_lves">LVES Dimension</option>
+          <option value="m_ivsd">IVSd</option>
+          <option value="m_pwt">Posterior Wall (PWT)</option>
+          <option value="m_la">LA Dimension</option>
+          <option value="m_aorta">Ascending Aorta</option>
+          <option value="m_rv">RV Dimension</option>
+          <option value="m_ra">RA Dimension</option>
+          <option value="m_fs">Percentage of FS</option>
+        </select>
+      </div>
+      <div>
+        <span class="filter-label-mini">Operator</span>
+        <select id="filterMetricOp" class="filter-select" onchange="renderArchive()">
+          <option value="lt">&lt; (Less than)</option>
+          <option value="lte">&le; (At most)</option>
+          <option value="gt">&gt; (Greater than)</option>
+          <option value="gte">&ge; (At least)</option>
+          <option value="eq">= (Equals)</option>
+        </select>
+      </div>
+      <div>
+        <span class="filter-label-mini">Value</span>
+        <input type="number" step="any" id="filterMetricVal" class="search-input" placeholder="e.g. 55" oninput="renderArchive()" />
+      </div>
+      <div>
+        <span class="filter-label-mini">Date From</span>
+        <input type="date" id="filterDateFrom" class="search-input" onchange="renderArchive()" />
+      </div>
+      <div>
+        <span class="filter-label-mini">Date To</span>
+        <input type="date" id="filterDateTo" class="search-input" onchange="renderArchive()" />
+      </div>
+      <div>
+        <span class="filter-label-mini">Age Group</span>
+        <select id="filterAgeGroup" class="filter-select" onchange="renderArchive()">
+          <option value="all">All Ages</option>
+          <option value="under40">&lt; 40 Years</option>
+          <option value="40to60">40 - 60 Years</option>
+          <option value="over60">&gt; 60 Years</option>
+        </select>
+      </div>
+      <div style="align-self: end;">
+        <button type="button" class="tool-btn" onclick="resetResearchFilters()">Reset Filters</button>
+      </div>
+    </div>
+
+    <div id="researchSummary" class="research-summary"></div>
+
+    <div class="archive-table-wrap">
+      <table class="archive-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Patient &amp; Info</th>
+            <th>Requesting Dr.</th>
+            <th>Key Metrics</th>
+            <th>Conclusion &amp; Findings</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="archiveTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick Findings Drawer -->
+  <div id="quickDrawer" class="quick-drawer">
+    <div class="panel-top-bar">
+      <div class="quick-drawer-title" style="margin-bottom:0;">Quick Findings &mdash; Click to insert clinical findings (updates morphology sections, measurements &amp; conclusion):</div>
+      <button type="button" class="panel-close-btn" onclick="toggleDrawer()">&#10005; Close</button>
+    </div>
+
+    <div class="quick-group-label">1. LV Systolic Function</div>
+    <div class="quick-chips">
+      <button type="button" class="chip" style="background:#e6fffa;color:#234e52;border-color:#81e6d9;" onclick="applyFinding('normal_lv')">Normal LV Systolic Function (EF 65%)</button>
+      <button type="button" class="chip" style="background:#ebf8ff;color:#2c5282;border-color:#90cdf4;" onclick="applyFinding('preserved_lv')">Preserved LV Systolic Function (EF 60%)</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('reduced_lv')">Reduced LV Systolic Function (EF 45%)</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('severe_lv')">Severely Reduced LV Systolic Function (EF 25%)</button>
+      <button type="button" class="chip" onclick="calculateFS()">Auto-Calculate FS%</button>
+    </div>
+
+    <div class="quick-group-label">2. Diastolic Dysfunction &amp; LV Hypertrophy</div>
+    <div class="quick-chips">
+      <button type="button" class="chip" onclick="applyFinding('dd1')">Diastolic Dysfunction Grade I</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('dd2')">Diastolic Dysfunction Grade II</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('dd3')">Diastolic Dysfunction Grade III</button>
+      <button type="button" class="chip" onclick="applyFinding('lvh')">Mild Concentric LVH</button>
+    </div>
+
+    <div class="quick-group-label">3. Regional &amp; Global Wall Motion (RWMA)</div>
+    <div class="quick-chips">
+      <button type="button" class="chip warn-chip" onclick="applyFinding('ant_hypo')">Anterior Wall Hypokinesia</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('inf_hypo')">Inferior Wall Hypokinesia</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('sept_hypo')">Septal Wall Hypokinesia</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('global_hypo')">Global Wall Hypokinesia</button>
+    </div>
+
+    <div class="quick-group-label">Mitral Valve (MR)</div>
+    <div class="quick-chips">
+      <button type="button" class="chip" onclick="applyFinding('mild_mr')">Mild MR</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('mod_mr')">Moderate MR</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('sev_mr')">Severe MR</button>
+    </div>
+
+    <div class="quick-group-label">Tricuspid Valve (TR)</div>
+    <div class="quick-chips">
+      <button type="button" class="chip" onclick="applyFinding('mild_tr')">Mild TR</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('mod_tr')">Moderate TR</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('sev_tr')">Severe TR</button>
+    </div>
+
+    <div class="quick-group-label">Aortic Valve (AV Regurgitation / Stenosis)</div>
+    <div class="quick-chips">
+      <button type="button" class="chip" onclick="applyFinding('mild_ar')">Mild AR</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('mod_ar')">Moderate AR</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('sev_ar')">Severe AR</button>
+      <button type="button" class="chip" onclick="applyFinding('mild_as')">Mild AS</button>
+      <button type="button" class="chip warn-chip" onclick="applyFinding('mod_as')">Moderate AS</button>
+      <button type="button" class="chip severe-chip" onclick="applyFinding('sev_as')">Severe AS</button>
+    </div>
+  </div>
+
+  <!-- Printable Report Sheet -->
+  <div class="page-wrapper">
+    <div class="report-sheet">
+      <!-- Top-Left Larger Logo & Doctor Header -->
+      <div class="clinic-banner">
+        <div class="doctor-brand">
+          <div id="logoSlot" class="logo-slot" title="Click to upload your own logo image" onclick="document.getElementById('logoInput').click()">
+            <!-- Default Cardiology Emblem SVG -->
+            <svg viewBox="0 0 64 64" width="108" height="108" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="cardioGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#102a43" />
+                  <stop offset="100%" stop-color="#2b6cb0" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#cardioGrad)" />
+              <path d="M32 50 C32 50 13 38 13 24.5 C13 18.5 17.8 14 23.5 14 C27.2 14 30.3 15.9 32 18.7 C33.7 15.9 36.8 14 40.5 14 C46.2 14 51 18.5 51 24.5 C51 38 32 50 32 50 Z" fill="none" stroke="#ffffff" stroke-width="2.6" />
+              <polyline points="15,29 24,29 27.5,21 31.5,37 35.5,24 38.5,29 49,29" fill="none" stroke="#63b3ed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <img id="customLogoImg" alt="Clinic Logo" />
+          </div>
+          <div class="doctor-info">
+            <div class="doctor-name" contenteditable="true">Dr Ahmad Himdad</div>
+            <div class="doctor-specialty" contenteditable="true">Interventional Cardiologist</div>
+          </div>
+        </div>
+
+        <div class="logo-controls no-print">
+          <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)" />
+          <button type="button" class="logo-btn" onclick="document.getElementById('logoInput').click()">Upload Custom Logo</button>
+          <button type="button" id="resetLogoBtn" class="logo-btn" style="display: none;" onclick="resetLogo()">Use Default Emblem</button>
+        </div>
+      </div>
+
+      <!-- Patient Header -->
+      <div class="header-grid">
+        <div class="header-row">
+          <div class="field-group" style="flex: 1.4;">
+            <span class="field-label">Name:</span>
+            <input type="text" id="patientName" class="inline-input" placeholder="Enter patient name..." />
+          </div>
+          <div class="field-group" style="flex: 1;">
+            <span class="field-label">Requesting Doctor:</span>
+            <input type="text" id="reqDoctor" class="inline-input" value="" />
+          </div>
+        </div>
+        <div class="header-row">
+          <div class="field-group" style="flex: 0.7;">
+            <span class="field-label">Age:</span>
+            <input type="text" id="patientAge" class="inline-input" placeholder="e.g. 45 Y" />
+          </div>
+          <div class="field-group" style="flex: 0.7;">
+            <span class="field-label">Gender:</span>
+            <select id="patientGender" class="inline-select">
+              <option value=""></option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="field-group" style="flex: 1.1;">
+            <span class="field-label">Date:</span>
+            <span id="displayDate" contenteditable="true" class="editable-line" oninput="markManualDate()"></span>
+            <input type="date" id="datePicker" class="date-picker-hidden no-print" onchange="syncDateFromPicker()" />
+            <button type="button" class="logo-btn no-print" onclick="setTodayDates(true)" title="Refresh to today's date">Auto Date</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronic Medical Conditions (Screen-Only: Hidden on Print, Saved to Archive, CSV & Google Sheets) -->
+      <div class="chronic-bar no-print" id="chronicConditionsBar">
+        <span class="chronic-bar-label">Chronic Conditions (Optional, not printed — saved to Archive & Excel):</span>
+        <div class="chronic-options">
+          <span class="chronic-item-wrap">
+            <label class="chronic-check"><input type="checkbox" class="chronic-cb" value="Hypertension (HTN)" /> HTN</label>
+            <input type="text" class="chronic-item-duration" data-cond="Hypertension (HTN)" placeholder="Duration..." />
+          </span>
+          <span class="chronic-item-wrap">
+            <label class="chronic-check"><input type="checkbox" class="chronic-cb" value="Diabetes Mellitus (DM)" /> DM</label>
+            <input type="text" class="chronic-item-duration" data-cond="Diabetes Mellitus (DM)" placeholder="Duration..." />
+          </span>
+          <span class="chronic-item-wrap">
+            <label class="chronic-check"><input type="checkbox" class="chronic-cb" value="IHD (CAD)" /> IHD (CAD)</label>
+            <input type="text" class="chronic-item-duration" data-cond="IHD (CAD)" placeholder="Duration..." />
+          </span>
+          <span class="chronic-item-wrap">
+            <label class="chronic-check"><input type="checkbox" class="chronic-cb" value="CKD" /> CKD</label>
+            <input type="text" class="chronic-item-duration" data-cond="CKD" placeholder="Duration..." />
+          </span>
+          <span class="chronic-item-wrap">
+            <label class="chronic-check"><input type="checkbox" class="chronic-cb" value="Obesity" /> Obesity</label>
+            <input type="text" class="chronic-item-duration" data-cond="Obesity" placeholder="Duration..." />
+          </span>
+          <span class="chronic-item-wrap" style="border-radius:6px;padding:2px 6px;">
+            <input type="text" id="chronicOtherInput" class="chronic-other-input" style="border:none;padding:2px 4px;min-width:130px;" placeholder="Other condition (optional)..." />
+            <input type="text" class="chronic-item-duration" data-cond="__other__" placeholder="Duration..." />
+          </span>
+        </div>
+      </div>
+
+      <!-- Smaller Cardiac Chambers Table -->
+      <table class="echo-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Cardiac chambers</th>
+            <th class="center" style="width: 12%;">measurements</th>
+            <th class="center" style="width: 13%;">Normal ranges</th>
+            <th style="width: 25%;">Cardiac chambers</th>
+            <th class="center" style="width: 12%;">measurements</th>
+            <th class="center" style="width: 13%;">Normal ranges</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Ascending Aortic Dimension</td>
+            <td class="center"><input type="text" class="measure-input" id="m_aorta" data-label="Aorta" data-default="32" data-min="30" data-max="37" value="32" oninput="checkRange(this)" /></td>
+            <td class="center">30-37</td>
+            <td>LVED Dimension ( or Volume )</td>
+            <td class="center"><input type="text" class="measure-input" id="m_lved" data-label="LVED" data-default="45" data-min="37" data-max="56" value="45" oninput="checkRange(this)" /></td>
+            <td class="center">37-56</td>
+          </tr>
+          <tr>
+            <td>AV Annulus</td>
+            <td class="center"><input type="text" class="measure-input" id="m_av" data-label="AV Annulus" data-default="17" data-min="15" data-max="26" value="17" oninput="checkRange(this)" /></td>
+            <td class="center">15-26</td>
+            <td>LVES Dimension ( or Volume )</td>
+            <td class="center"><input type="text" class="measure-input" id="m_lves" data-label="LVES" data-default="32" data-min="25" data-max="37" value="32" oninput="checkRange(this)" /></td>
+            <td class="center">25-37</td>
+          </tr>
+          <tr>
+            <td>RA dimension</td>
+            <td class="center"><input type="text" class="measure-input" id="m_ra" data-label="RA" data-default="19" data-min="15" data-max="22" value="19" oninput="checkRange(this)" /></td>
+            <td class="center">15-22</td>
+            <td>Posterior Wall Thickness</td>
+            <td class="center"><input type="text" class="measure-input" id="m_pwt" data-label="PWT" data-default="8" data-min="6" data-max="9" value="8" oninput="checkRange(this)" /></td>
+            <td class="center">6-9</td>
+          </tr>
+          <tr>
+            <td>LA Dimension (or Volume)</td>
+            <td class="center"><input type="text" class="measure-input" id="m_la" data-label="LA" data-default="35" data-min="19" data-max="40" value="35" oninput="checkRange(this)" /></td>
+            <td class="center">19-40</td>
+            <td>Ejection Fraction</td>
+            <td class="center"><input type="text" class="measure-input" id="m_ef" data-label="EF" data-default="65" data-min="57" data-max="75" value="65" oninput="checkRange(this)" /></td>
+            <td class="center">57-75</td>
+          </tr>
+          <tr>
+            <td>RV Dimension (or Volume)</td>
+            <td class="center"><input type="text" class="measure-input" id="m_rv" data-label="RV" data-default="14" data-min="9" data-max="26" value="14" oninput="checkRange(this)" /></td>
+            <td class="center">9-26</td>
+            <td>Percentage of FS</td>
+            <td class="center"><input type="text" class="measure-input" id="m_fs" data-label="FS%" data-default="" data-min="34" data-max="44" value="" oninput="checkRange(this)" /></td>
+            <td class="center">34-44%</td>
+          </tr>
+          <tr>
+            <td>IVSd</td>
+            <td class="center"><input type="text" class="measure-input" id="m_ivsd" data-label="IVSd" data-default="10" data-min="6" data-max="11" value="10" oninput="checkRange(this)" /></td>
+            <td class="center">6-11</td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Sections I to VI -->
+      <div class="section-block">
+        <div class="section-title">I-left side chambers morphology and function:</div>
+        <div class="sub-line"><strong>LV:</strong> <span id="sec_lv" contenteditable="true" class="editable-line" oninput="syncEFFromSectionI()">Normal LV size and dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function</span></div>
+        <div class="sub-line"><strong>LA:</strong> <span id="sec_la" contenteditable="true" class="editable-line">Normal structure and function</span></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">II- Right side chambers morphology and function:</div>
+        <div class="sub-line"><strong>RV:</strong> <span id="sec_rv" contenteditable="true" class="editable-line">Normal RV size and dimension, Normal RV wall motion at rest, Normal RV systolic function. TAPSE=2.0cm</span></div>
+        <div class="sub-line"><strong>RA:</strong> <span id="sec_ra" contenteditable="true" class="editable-line">Normal structure and function</span></div>
+      </div>
+
+      <div class="section-block">
+        <span class="section-title">III-aortic and pulmonary morphology:</span><br />
+        <span id="sec_aorta_pulm" contenteditable="true" class="editable-line">Normal in size and dimension, no lesion</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">IV- Cardiac Valves:</div>
+        <div class="sub-line"><strong>MV:</strong> <span id="sec_mv" contenteditable="true" class="editable-line">normal in structure and function</span></div>
+        <div class="sub-line"><strong>TV:</strong> <span id="sec_tv" contenteditable="true" class="editable-line">normal in structure and function</span></div>
+        <div class="sub-line"><strong>AV:</strong> <span id="sec_av" contenteditable="true" class="editable-line">tri-leaflet, with normal leaflet excursion, no evidence of AS or AR</span></div>
+        <div class="sub-line"><strong>PV:</strong> <span id="sec_pv" contenteditable="true" class="editable-line">structurally normal, with normal leaflet excursion, no evidence PS or PR.</span></div>
+      </div>
+
+      <div class="section-block">
+        <span class="section-title">V- Pericardium:</span>
+        <span id="sec_peri" contenteditable="true" class="editable-line">Normal in thickness. No pericardial effusion.</span>
+      </div>
+
+      <div class="section-block">
+        <span class="section-title">VI-</span>
+        <span id="sec_shunts" contenteditable="true" class="editable-line">No shunts or congenital lesions.</span>
+      </div>
+
+      <!-- Conclusion -->
+      <div class="conclusion-block">
+        <div class="conclusion-title">Conclusion</div>
+        <div id="sec_conclusion" contenteditable="true" class="conclusion-box">Normal echo and doppler study</div>
+      </div>
+
+      <!-- Footer: Clinician Signature & Bottom-Right Date -->
+      <div class="footer-row" style="justify-content:space-between;">
+        <div></div>
+        <div style="text-align:right;">
+          <div class="footer-signature" contenteditable="true">Dr Ahmad Himdad<br /><span style="font-weight:normal;font-size:14px;">Interventional Cardiologist</span></div>
+          <div style="margin-top:6px;font-size:14.5px;font-weight:bold;"><span id="footerDate" contenteditable="true" class="editable-line" style="min-width:0;text-align:right;font-weight:bold;"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NORMAL_TEXT = {
+      sec_lv: "Normal LV size and dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function",
+      sec_la: "Normal structure and function",
+      sec_rv: "Normal RV size and dimension, Normal RV wall motion at rest, Normal RV systolic function. TAPSE=2.0cm",
+      sec_ra: "Normal structure and function",
+      sec_aorta_pulm: "Normal in size and dimension, no lesion",
+      sec_mv: "normal in structure and function",
+      sec_tv: "normal in structure and function",
+      sec_av: "tri-leaflet, with normal leaflet excursion, no evidence of AS or AR",
+      sec_pv: "structurally normal, with normal leaflet excursion, no evidence PS or PR.",
+      sec_peri: "Normal in thickness. No pericardial effusion.",
+      sec_shunts: "No shunts or congenital lesions.",
+      sec_conclusion: "Normal echo and doppler study"
+    };
+
+    const LOGO_STORAGE_KEY = "dr_ahmad_himdad_echo_logo";
+    const REPORTS_STORAGE_KEY = "dr_ahmad_himdad_echo_reports_v1";
+    let autoResetPending = false;
+    let activeReportId = null;
+    let manualDateOverride = false;
+    let isUpdatingDateProgrammatically = false;
+
+    function showToast(msg) {
+      const bar = document.getElementById("toastBar");
+      bar.textContent = msg;
+      bar.classList.add("visible");
+      clearTimeout(bar._timer);
+      bar._timer = setTimeout(() => {
+        bar.classList.remove("visible");
+      }, 3200);
+    }
+
+    function loadSavedLogo() {
+      try {
+        const saved = localStorage.getItem(LOGO_STORAGE_KEY);
+        if (saved) {
+          const img = document.getElementById("customLogoImg");
+          img.src = saved;
+          document.getElementById("logoSlot").classList.add("has-custom-logo");
+          document.getElementById("resetLogoBtn").style.display = "inline-block";
+        }
+      } catch (e) {}
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        const img = document.getElementById("customLogoImg");
+        img.src = dataUrl;
+        document.getElementById("logoSlot").classList.add("has-custom-logo");
+        document.getElementById("resetLogoBtn").style.display = "inline-block";
+        try {
+          localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+        } catch (err) {}
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo() {
+      document.getElementById("customLogoImg").src = "";
+      document.getElementById("logoSlot").classList.remove("has-custom-logo");
+      document.getElementById("resetLogoBtn").style.display = "none";
+      document.getElementById("logoInput").value = "";
+      try {
+        localStorage.removeItem(LOGO_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function markManualDate() {
+      if (!isUpdatingDateProgrammatically) {
+        manualDateOverride = true;
+      }
+    }
+
+    function setTodayDates(force = false) {
+      if (manualDateOverride && !force) return;
+      const now = new Date();
+      const longOpts = { year: "numeric", month: "long", day: "numeric" };
+      const fullOpts = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      isUpdatingDateProgrammatically = true;
+      document.getElementById("displayDate").textContent = now.toLocaleDateString("en-US", longOpts);
+      document.getElementById("footerDate").textContent = now.toLocaleDateString("en-US", fullOpts);
+
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      document.getElementById("datePicker").value = `${yyyy}-${mm}-${dd}`;
+      isUpdatingDateProgrammatically = false;
+    }
+
+    function syncDateFromPicker() {
+      const val = document.getElementById("datePicker").value;
+      if (!val) return;
+      manualDateOverride = true;
+      const [y, m, d] = val.split("-").map(Number);
+      const chosen = new Date(y, m - 1, d);
+      isUpdatingDateProgrammatically = true;
+      document.getElementById("displayDate").textContent = chosen.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      document.getElementById("footerDate").textContent = chosen.toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      isUpdatingDateProgrammatically = false;
+    }
+
+    function checkRange(input) {
+      const raw = input.value.replace("%", "").trim();
+      const num = parseFloat(raw);
+      const min = parseFloat(input.dataset.min);
+      const max = parseFloat(input.dataset.max);
+      if (!raw || isNaN(num)) {
+        input.classList.remove("abnormal");
+        return;
+      }
+      if (num < min || num > max) {
+        input.classList.add("abnormal");
+      } else {
+        input.classList.remove("abnormal");
+      }
+    }
+
+    function toggleDrawer() {
+      document.getElementById("quickDrawer").classList.toggle("open");
+    }
+
+    function toggleArchive() {
+      const panel = document.getElementById("archivePanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        renderArchive();
+      }
+    }
+
+    function appendConclusion(note) {
+      const box = document.getElementById("sec_conclusion");
+      const current = box.textContent.trim();
+      if (current === NORMAL_TEXT.sec_conclusion) {
+        box.textContent = note;
+      } else if (!current.includes(note)) {
+        box.textContent = current + "; " + note;
+      }
+    }
+
+    function applyFinding(type) {
+      const lvEl = document.getElementById("sec_lv");
+      const mvEl = document.getElementById("sec_mv");
+      const tvEl = document.getElementById("sec_tv");
+      const avEl = document.getElementById("sec_av");
+      const efInput = document.getElementById("m_ef");
+
+      const replaceSystolicText = (newPhrase) => {
+        lvEl.textContent = lvEl.textContent
+          .replace(/Severely reduced LV systolic function[^,;]*/i, newPhrase)
+          .replace(/Reduced LV systolic function[^,;]*/i, newPhrase)
+          .replace(/Preserved LV systolic function[^,;]*/i, newPhrase)
+          .replace(/Normal LV systolic function[^,;]*/i, newPhrase);
+      };
+
+      const replaceDiastolicText = (newPhrase) => {
+        lvEl.textContent = lvEl.textContent
+          .replace(/Grade III (?:LV )?diastolic dysfunction[^,;]*/i, newPhrase)
+          .replace(/Grade II (?:LV )?diastolic dysfunction[^,;]*/i, newPhrase)
+          .replace(/Grade I (?:LV )?diastolic dysfunction[^,;]*/i, newPhrase)
+          .replace(/Diastolic dysfunction Grade (?:I|II|III)[^,;]*/i, newPhrase)
+          .replace(/Normal LV diastolic function[^,;]*/i, newPhrase);
+      };
+
+      if (type === "normal_lv") {
+        efInput.value = "65";
+        checkRange(efInput);
+        replaceSystolicText("Normal LV systolic function");
+        appendConclusion("Normal LV systolic function");
+      } else if (type === "preserved_lv") {
+        efInput.value = "60";
+        checkRange(efInput);
+        replaceSystolicText("Preserved LV systolic function");
+        appendConclusion("Preserved LV systolic function");
+      } else if (type === "reduced_lv") {
+        efInput.value = "45";
+        checkRange(efInput);
+        replaceSystolicText("Reduced LV systolic function (EF 45%)");
+        appendConclusion("Reduced LV systolic function");
+      } else if (type === "severe_lv") {
+        efInput.value = "25";
+        checkRange(efInput);
+        replaceSystolicText("Severely reduced LV systolic function (EF 25%)");
+        appendConclusion("Severely reduced LV systolic function");
+      } else if (type === "lvh") {
+        lvEl.textContent =
+          "Mild concentric LVH, Normal LV cavity dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function";
+        appendConclusion("Mild concentric LVH");
+      } else if (type === "dd1") {
+        replaceDiastolicText("Grade I LV diastolic dysfunction");
+        appendConclusion("Grade I LV diastolic dysfunction");
+      } else if (type === "dd2") {
+        replaceDiastolicText("Grade II LV diastolic dysfunction");
+        appendConclusion("Grade II LV diastolic dysfunction");
+      } else if (type === "dd3") {
+        replaceDiastolicText("Grade III LV diastolic dysfunction");
+        appendConclusion("Grade III LV diastolic dysfunction");
+      } else if (type === "ant_hypo") {
+        addWallHypokinesia("Anterior wall hypokinesia");
+      } else if (type === "inf_hypo") {
+        addWallHypokinesia("Inferior wall hypokinesia");
+      } else if (type === "sept_hypo") {
+        addWallHypokinesia("Septal wall hypokinesia");
+      } else if (type === "global_hypo") {
+        addWallHypokinesia("Global LV wall hypokinesia");
+      } else if (type === "mild_mr") {
+        mvEl.textContent = "structurally normal, Mild MR";
+        appendConclusion("Mild MR");
+      } else if (type === "mod_mr") {
+        mvEl.textContent = "Moderate MR";
+        appendConclusion("Moderate MR");
+      } else if (type === "sev_mr") {
+        mvEl.textContent = "Severe MR";
+        appendConclusion("Severe MR");
+      } else if (type === "mild_tr") {
+        tvEl.textContent = "structurally normal, Mild TR";
+        appendConclusion("Mild TR");
+      } else if (type === "mod_tr") {
+        tvEl.textContent = "Moderate TR";
+        appendConclusion("Moderate TR");
+      } else if (type === "sev_tr") {
+        tvEl.textContent = "Severe TR";
+        appendConclusion("Severe TR");
+      } else if (type === "mild_ar") {
+        avEl.textContent = "tri-leaflet, with normal leaflet excursion, mild aortic regurgitation (AR), no evidence of AS";
+        appendConclusion("Mild AR");
+      } else if (type === "mod_ar") {
+        avEl.textContent = "moderate aortic regurgitation (AR), no significant AS";
+        appendConclusion("Moderate AR");
+      } else if (type === "sev_ar") {
+        avEl.textContent = "severe aortic regurgitation (AR)";
+        appendConclusion("Severe AR");
+      } else if (type === "mild_as") {
+        avEl.textContent = "mild aortic stenosis (AS), no significant AR";
+        appendConclusion("Mild AS");
+      } else if (type === "mod_as") {
+        avEl.textContent = "moderate aortic stenosis (AS), no significant AR";
+        appendConclusion("Moderate AS");
+      } else if (type === "sev_as") {
+        avEl.textContent = "severe aortic stenosis (AS)";
+        appendConclusion("Severe AS");
+      }
+    }
+
+    function addWallHypokinesia(label) {
+      const lvEl = document.getElementById("sec_lv");
+      let txt = lvEl.textContent;
+      if (txt.includes("No RWMA")) {
+        lvEl.textContent = txt.replace("No RWMA", label);
+      } else if (!txt.toLowerCase().includes(label.toLowerCase())) {
+        lvEl.textContent = txt.replace(/(wall hypokinesia)/i, "$1, " + label);
+        if (lvEl.textContent === txt) {
+          lvEl.textContent = txt + ", " + label;
+        }
+      }
+      appendConclusion(label);
+    }
+
+    function syncEFFromSectionI() {
+      const lvText = document.getElementById("sec_lv").textContent || "";
+      const efInput = document.getElementById("m_ef");
+      if (!efInput) return;
+      // Match patterns like "EF 45%", "EF=45%", "EF: 45", "LVEF 50%", or "(45%)" right after EF
+      const match = lvText.match(/(?:LV)?EF\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)\s*%?/i);
+      if (match && match[1]) {
+        efInput.value = match[1];
+        checkRange(efInput);
+      }
+    }
+
+    function calculateFS() {
+      const lved = parseFloat(document.getElementById("m_lved").value);
+      const lves = parseFloat(document.getElementById("m_lves").value);
+      if (!isNaN(lved) && !isNaN(lves) && lved > 0) {
+        const fs = Math.round(((lved - lves) / lved) * 100);
+        const fsInput = document.getElementById("m_fs");
+        fsInput.value = fs + "%";
+        checkRange(fsInput);
+      }
+    }
+
+    function getReportsList() {
+      try {
+        const raw = localStorage.getItem(REPORTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setReportsList(list) {
+      localStorage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(list));
+      updateCountBadge();
+    }
+
+    function updateCountBadge() {
+      const list = getReportsList();
+      document.getElementById("savedCountBadge").textContent = String(list.length);
+    }
+
+    function getSelectedChronicConditions() {
+      const selected = [];
+      const durationsByCondition = {};
+      const formattedItems = [];
+      const durationParts = [];
+
+      document.querySelectorAll(".chronic-cb").forEach((cb) => {
+        const durInp = document.querySelector(`.chronic-item-duration[data-cond="${CSS.escape(cb.value)}"]`);
+        const durVal = durInp ? durInp.value.trim() : "";
+        if (durVal) {
+          durationsByCondition[cb.value] = durVal;
+        }
+        if (cb.checked || durVal) {
+          if (cb.checked) {
+            selected.push(cb.value);
+          }
+          if (durVal) {
+            formattedItems.push(`${cb.value} (${durVal})`);
+            durationParts.push(`${cb.value}: ${durVal}`);
+          } else if (cb.checked) {
+            formattedItems.push(cb.value);
+          }
+        }
+      });
+
+      const otherEl = document.getElementById("chronicOtherInput");
+      const otherVal = otherEl ? otherEl.value.trim() : "";
+      const otherDurEl = document.querySelector('.chronic-item-duration[data-cond="__other__"]');
+      const otherDurVal = otherDurEl ? otherDurEl.value.trim() : "";
+      if (otherDurVal) {
+        durationsByCondition["__other__"] = otherDurVal;
+      }
+      if (otherVal || otherDurVal) {
+        const otherLabel = otherVal || "Other";
+        if (otherVal) {
+          selected.push(otherVal);
+        }
+        if (otherDurVal) {
+          formattedItems.push(`${otherLabel} (${otherDurVal})`);
+          durationParts.push(`${otherLabel}: ${otherDurVal}`);
+        } else if (otherVal) {
+          formattedItems.push(otherLabel);
+        }
+      }
+
+      return {
+        list: selected,
+        other: otherVal,
+        durations: durationsByCondition,
+        duration: durationParts.join(", "),
+        text: formattedItems.join(", ")
+      };
+    }
+
+    function setChronicConditionsUI(rep) {
+      const list = (rep && Array.isArray(rep.chronicConditions)) ? rep.chronicConditions : [];
+      const otherText = (rep && typeof rep.chronicOther === "string") ? rep.chronicOther : "";
+      const durations = (rep && rep.chronicDurations && typeof rep.chronicDurations === "object") ? rep.chronicDurations : {};
+      const presetValues = new Set();
+
+      document.querySelectorAll(".chronic-cb").forEach((cb) => {
+        presetValues.add(cb.value);
+        cb.checked = list.includes(cb.value);
+        const durInp = document.querySelector(`.chronic-item-duration[data-cond="${CSS.escape(cb.value)}"]`);
+        if (durInp) {
+          durInp.value = durations[cb.value] || "";
+        }
+      });
+
+      const otherEl = document.getElementById("chronicOtherInput");
+      if (otherEl) {
+        if (otherText) {
+          otherEl.value = otherText;
+        } else {
+          const customItems = list.filter((item) => !presetValues.has(item));
+          otherEl.value = customItems.join(", ");
+        }
+      }
+
+      const otherDurEl = document.querySelector('.chronic-item-duration[data-cond="__other__"]');
+      if (otherDurEl) {
+        otherDurEl.value = durations["__other__"] || "";
+      }
+    }
+
+    function snapshotCurrentReport() {
+      const measurements = {};
+      const abnormalFlags = [];
+      document.querySelectorAll(".measure-input").forEach((inp) => {
+        measurements[inp.id] = inp.value;
+        if (inp.classList.contains("abnormal")) {
+          abnormalFlags.push(`${inp.dataset.label || inp.id}: ${inp.value}`);
+        }
+      });
+
+      const sections = {};
+      Object.keys(NORMAL_TEXT).forEach((id) => {
+        sections[id] = document.getElementById(id).textContent.trim();
+      });
+
+      const normalizePhrase = (str) =>
+        String(str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, " ")
+          .trim();
+
+      const activeTplKey =
+        (document.getElementById("templateSelect") && document.getElementById("templateSelect").value) ||
+        getDefaultTemplateKey();
+      const activeTpl = getAllTemplates()[activeTplKey];
+
+      const matchesReferenceSections = (refSections) => {
+        if (!refSections) return false;
+        return Object.keys(NORMAL_TEXT).every((id) => {
+          const cur = normalizePhrase(sections[id]);
+          const ref = normalizePhrase(refSections[id]);
+          if (cur === ref) return true;
+          // Allow normal RV wording variations such as TAPSE with or without space before cm
+          if (id === "sec_rv") {
+            return cur.replace(/\bcm\b/g, " cm").replace(/\s+/g, " ") ===
+                   ref.replace(/\bcm\b/g, " cm").replace(/\s+/g, " ");
+          }
+          return false;
+        });
+      };
+
+      const isNormalStudy =
+        abnormalFlags.length === 0 &&
+        (matchesReferenceSections(NORMAL_TEXT) ||
+          (activeTpl && matchesReferenceSections(activeTpl.sections)));
+
+      const chronic = getSelectedChronicConditions();
+
+      return {
+        id: activeReportId || ("rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+        savedAt: new Date().toISOString(),
+        date: document.getElementById("displayDate").textContent.trim(),
+        isoDate: document.getElementById("datePicker").value || "",
+        patientName: document.getElementById("patientName").value.trim(),
+        reqDoctor: document.getElementById("reqDoctor").value.trim(),
+        age: document.getElementById("patientAge").value.trim(),
+        gender: document.getElementById("patientGender").value.trim(),
+        chronicConditions: chronic.list,
+        chronicOther: chronic.other,
+        chronicDurations: chronic.durations,
+        chronicDuration: chronic.duration,
+        chronicConditionsText: chronic.text,
+        measurements,
+        abnormalFlags,
+        sections,
+        conclusion: sections.sec_conclusion,
+        isNormalStudy
+      };
+    }
+
+    function saveCurrentReport(showNotification = true) {
+      const snap = snapshotCurrentReport();
+      if (!snap.patientName && !snap.reqDoctor && !snap.chronicConditionsText && !snap.chronicDuration && snap.isNormalStudy) {
+        if (showNotification) {
+          showToast("Enter patient details or findings before saving a report.");
+        }
+        return false;
+      }
+
+      const list = getReportsList();
+      const existingIndex = activeReportId ? list.findIndex((r) => r.id === activeReportId) : -1;
+      if (existingIndex >= 0) {
+        list[existingIndex] = snap;
+      } else {
+        list.unshift(snap);
+      }
+
+      setReportsList(list);
+      if (showNotification) {
+        showToast(`Saved report for ${snap.patientName || "Unnamed Patient"}.`);
+      }
+      if (document.getElementById("archivePanel").classList.contains("open")) {
+        renderArchive();
+      }
+      return true;
+    }
+
+    function loadReportIntoSheet(id) {
+      const list = getReportsList();
+      const rep = list.find((r) => r.id === id);
+      if (!rep) return;
+
+      activeReportId = rep.id;
+      manualDateOverride = true;
+      document.getElementById("patientName").value = rep.patientName || "";
+      document.getElementById("reqDoctor").value = rep.reqDoctor || "";
+      document.getElementById("patientAge").value = rep.age || "";
+      document.getElementById("patientGender").value = rep.gender || "";
+      setChronicConditionsUI(rep);
+      isUpdatingDateProgrammatically = true;
+      if (rep.date) {
+        document.getElementById("displayDate").textContent = rep.date;
+        document.getElementById("footerDate").textContent = rep.date;
+      }
+      if (rep.isoDate) {
+        document.getElementById("datePicker").value = rep.isoDate;
+      }
+      isUpdatingDateProgrammatically = false;
+
+      document.querySelectorAll(".measure-input").forEach((inp) => {
+        if (rep.measurements && Object.prototype.hasOwnProperty.call(rep.measurements, inp.id)) {
+          inp.value = rep.measurements[inp.id];
+        } else {
+          inp.value = inp.dataset.default || "";
+        }
+        checkRange(inp);
+      });
+
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById(secId);
+        if (rep.sections && Object.prototype.hasOwnProperty.call(rep.sections, secId)) {
+          el.textContent = rep.sections[secId];
+        } else {
+          el.textContent = NORMAL_TEXT[secId];
+        }
+      });
+
+      showToast(`Loaded report for ${rep.patientName || "Unnamed Patient"}.`);
+      window.scrollTo({ top: document.querySelector(".page-wrapper").offsetTop - 60, behavior: "smooth" });
+    }
+
+    function deleteReport(id) {
+      if (!confirm("Delete this saved report from your archive?")) return;
+      const list = getReportsList().filter((r) => r.id !== id);
+      if (activeReportId === id) activeReportId = null;
+      setReportsList(list);
+      renderArchive();
+      showToast("Report deleted.");
+    }
+
+    function clearAllReports() {
+      const list = getReportsList();
+      if (list.length === 0) return;
+      if (!confirm(`Delete all ${list.length} saved reports? Export a backup first if needed.`)) return;
+      activeReportId = null;
+      setReportsList([]);
+      renderArchive();
+      showToast("All saved reports cleared.");
+    }
+
+    function resetResearchFilters() {
+      document.getElementById("researchSearch").value = "";
+      document.getElementById("filterStudyType").value = "all";
+      document.getElementById("filterFinding").value = "all";
+      document.getElementById("filterGender").value = "all";
+      document.getElementById("filterMetricKey").value = "none";
+      document.getElementById("filterMetricOp").value = "lt";
+      document.getElementById("filterMetricVal").value = "";
+      document.getElementById("filterDateFrom").value = "";
+      document.getElementById("filterDateTo").value = "";
+      document.getElementById("filterAgeGroup").value = "all";
+      renderArchive();
+    }
+
+    function matchesFindingFilter(rep, findingKey) {
+      if (findingKey === "all") return true;
+      const fullClinicalText = [
+        rep.conclusion || "",
+        ...Object.values(rep.sections || {})
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      if (findingKey === "lvh") {
+        return fullClinicalText.includes("lvh") || fullClinicalText.includes("hypertrophy");
+      }
+      if (findingKey === "diastolic") {
+        return fullClinicalText.includes("diastolic dysfunction");
+      }
+      if (findingKey === "mr") {
+        return /mr/.test(fullClinicalText) || fullClinicalText.includes("mitral regurgitation");
+      }
+      if (findingKey === "tr") {
+        return /tr/.test(fullClinicalText) || fullClinicalText.includes("tricuspid regurgitation");
+      }
+      if (findingKey === "ar") {
+        return (
+          (/ar/.test(fullClinicalText) && !fullClinicalText.includes("no evidence of as or ar")) ||
+          fullClinicalText.includes("aortic regurgitation")
+        );
+      }
+      if (findingKey === "as") {
+        return (
+          (/as/.test(fullClinicalText) && !fullClinicalText.includes("no evidence of as or ar")) ||
+          fullClinicalText.includes("aortic stenosis")
+        );
+      }
+      if (findingKey === "rwma") {
+        return fullClinicalText.includes("rwma") && !fullClinicalText.includes("no rwma");
+      }
+      if (findingKey === "effusion") {
+        return fullClinicalText.includes("pericardial effusion") && !fullClinicalText.includes("no pericardial effusion");
+      }
+      return true;
+    }
+
+    function getFilteredReports() {
+      const q = (document.getElementById("researchSearch").value || "").toLowerCase().trim();
+      const studyType = document.getElementById("filterStudyType").value;
+      const findingKey = document.getElementById("filterFinding").value;
+      const genderFilter = document.getElementById("filterGender").value;
+      const metricKey = document.getElementById("filterMetricKey").value;
+      const metricOp = document.getElementById("filterMetricOp").value;
+      const metricTargetRaw = document.getElementById("filterMetricVal").value.trim();
+      const metricTarget = metricTargetRaw === "" ? NaN : parseFloat(metricTargetRaw);
+      const dateFrom = document.getElementById("filterDateFrom").value;
+      const dateTo = document.getElementById("filterDateTo").value;
+      const ageGroup = document.getElementById("filterAgeGroup").value;
+
+      return getReportsList().filter((rep) => {
+        if (studyType === "normal" && !rep.isNormalStudy) return false;
+        if (studyType === "abnormal" && rep.isNormalStudy) return false;
+        if (genderFilter !== "all" && rep.gender !== genderFilter) return false;
+        if (!matchesFindingFilter(rep, findingKey)) return false;
+
+        const repIso = rep.isoDate || (rep.savedAt ? rep.savedAt.slice(0, 10) : "");
+        if (dateFrom && repIso && repIso < dateFrom) return false;
+        if (dateTo && repIso && repIso > dateTo) return false;
+
+        if (ageGroup !== "all") {
+          const ageMatch = String(rep.age || "").match(/\d+(\.\d+)?/);
+          const ageNum = ageMatch ? parseFloat(ageMatch[0]) : NaN;
+          if (isNaN(ageNum)) return false;
+          if (ageGroup === "under40" && ageNum >= 40) return false;
+          if (ageGroup === "40to60" && (ageNum < 40 || ageNum > 60)) return false;
+          if (ageGroup === "over60" && ageNum <= 60) return false;
+        }
+
+        if (metricKey !== "none" && !isNaN(metricTarget)) {
+          const rawVal = String((rep.measurements && rep.measurements[metricKey]) || "").replace("%", "").trim();
+          const numVal = parseFloat(rawVal);
+          if (isNaN(numVal)) return false;
+          if (metricOp === "lt" && !(numVal < metricTarget)) return false;
+          if (metricOp === "lte" && !(numVal <= metricTarget)) return false;
+          if (metricOp === "gt" && !(numVal > metricTarget)) return false;
+          if (metricOp === "gte" && !(numVal >= metricTarget)) return false;
+          if (metricOp === "eq" && !(numVal === metricTarget)) return false;
+        }
+
+        if (!q) return true;
+        const searchableText = [
+          rep.patientName,
+          rep.reqDoctor,
+          rep.age,
+          rep.gender,
+          rep.chronicConditionsText,
+          rep.chronicDuration,
+          rep.date,
+          rep.conclusion,
+          ...(rep.abnormalFlags || []),
+          ...Object.values(rep.sections || {}),
+          ...Object.entries(rep.measurements || {}).map(([k, v]) => `${k} ${v}`)
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return searchableText.includes(q);
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderArchive() {
+      const allReports = getReportsList();
+      const filtered = getFilteredReports();
+      const tbody = document.getElementById("archiveTableBody");
+      const summary = document.getElementById("researchSummary");
+
+      const efNumbers = filtered
+        .map((r) => parseFloat((r.measurements && r.measurements.m_ef) || ""))
+        .filter((n) => !isNaN(n));
+      const avgEF = efNumbers.length
+        ? (efNumbers.reduce((a, b) => a + b, 0) / efNumbers.length).toFixed(1) + "%"
+        : "N/A";
+      const lvedNumbers = filtered
+        .map((r) => parseFloat((r.measurements && r.measurements.m_lved) || ""))
+        .filter((n) => !isNaN(n));
+      const avgLVED = lvedNumbers.length
+        ? (lvedNumbers.reduce((a, b) => a + b, 0) / lvedNumbers.length).toFixed(1)
+        : "N/A";
+      const abnormalCount = filtered.filter((r) => !r.isNormalStudy).length;
+
+      summary.innerHTML = `
+        <div><strong>Matching Reports:</strong> ${filtered.length} of ${allReports.length} total saved</div>
+        <div><strong>Abnormal:</strong> ${abnormalCount} &nbsp;|&nbsp; <strong>Mean EF:</strong> ${avgEF} &nbsp;|&nbsp; <strong>Mean LVED:</strong> ${avgLVED}</div>
+      `;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#718096; padding:20px;">No matching reports found. Save a report or adjust your search filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((rep) => {
+          const m = rep.measurements || {};
+          const metricsHtml = [
+            m.m_ef ? `<span class="pill">EF: ${escapeHTML(m.m_ef)}%</span>` : "",
+            m.m_lved ? `<span class="pill">LVED: ${escapeHTML(m.m_lved)}</span>` : "",
+            m.m_la ? `<span class="pill">LA: ${escapeHTML(m.m_la)}</span>` : "",
+            ...(rep.abnormalFlags || []).map((f) => `<span class="pill abnormal-pill">${escapeHTML(f)}</span>`)
+          ].join("");
+
+          const statusPill = rep.isNormalStudy
+            ? `<span class="pill normal-pill">Normal Study</span>`
+            : `<span class="pill abnormal-pill">Abnormal</span>`;
+          const chronicSummary = rep.chronicConditionsText || [rep.chronicConditionsText, rep.chronicDuration ? `(${rep.chronicDuration})` : ""].filter(Boolean).join(" ");
+          const chronicBadge = chronicSummary
+            ? `<br /><span class="pill" style="background:#edf2f7;color:#102a43;margin-top:3px;">PMH: ${escapeHTML(chronicSummary)}</span>`
+            : "";
+
+          return `
+            <tr>
+              <td>${escapeHTML(rep.date)}</td>
+              <td><strong>${escapeHTML(rep.patientName || "Unnamed")}</strong><br /><span style="color:#4a5568; font-size:12px;">${escapeHTML(rep.age || "-")}${rep.gender ? " &bull; " + escapeHTML(rep.gender) : ""}</span>${chronicBadge}</td>
+              <td>${escapeHTML(rep.reqDoctor || "-")}</td>
+              <td>${metricsHtml || "-"}</td>
+              <td>${statusPill} ${escapeHTML(rep.conclusion || "")}</td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" class="mini-btn load-btn" onclick="loadReportIntoSheet('${escapeHTML(rep.id)}')">Open</button>
+                  <button type="button" class="mini-btn del-btn" onclick="deleteReport('${escapeHTML(rep.id)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function exportReportsJSON() {
+      const data = getReportsList();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Echo_Reports_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported JSON backup.");
+    }
+
+    function buildResearchRowsData(rows) {
+      const headers = [
+        "Report ID",
+        "Saved Timestamp",
+        "Report Date",
+        "Patient Name",
+        "Age",
+        "Gender",
+        "Requesting Doctor",
+        "Chronic Medical Conditions",
+        "Condition Duration",
+        "Aorta",
+        "AV Annulus",
+        "RA",
+        "LA",
+        "RV",
+        "IVSd",
+        "LVED",
+        "LVES",
+        "PWT",
+        "EF (%)",
+        "FS (%)",
+        "Study Status",
+        "Abnormal Flags",
+        "LV",
+        "LA Findings",
+        "RV",
+        "RA Findings",
+        "Aorta & Pulmonary",
+        "MV",
+        "TV",
+        "AV",
+        "PV",
+        "Pericardium",
+        "Shunts",
+        "Conclusion"
+      ];
+
+      const dataRows = rows.map((r) => {
+        const m = r.measurements || {};
+        const s = r.sections || {};
+        const chronicText = r.chronicConditionsText || (Array.isArray(r.chronicConditions) ? r.chronicConditions.join(", ") : "");
+        return [
+          r.id || "",
+          r.savedAt || "",
+          r.date || "",
+          r.patientName || "",
+          r.age || "",
+          r.gender || "",
+          r.reqDoctor || "",
+          chronicText,
+          r.chronicDuration || "",
+          m.m_aorta || "",
+          m.m_av || "",
+          m.m_ra || "",
+          m.m_la || "",
+          m.m_rv || "",
+          m.m_ivsd || "",
+          m.m_lved || "",
+          m.m_lves || "",
+          m.m_pwt || "",
+          m.m_ef || "",
+          m.m_fs || "",
+          r.isNormalStudy ? "Normal" : "Abnormal",
+          (r.abnormalFlags || []).join("; "),
+          s.sec_lv || "",
+          s.sec_la || "",
+          s.sec_rv || "",
+          s.sec_ra || "",
+          s.sec_aorta_pulm || "",
+          s.sec_mv || "",
+          s.sec_tv || "",
+          s.sec_av || "",
+          s.sec_pv || "",
+          s.sec_peri || "",
+          s.sec_shunts || "",
+          r.conclusion || ""
+        ];
+      });
+
+      return { headers, dataRows };
+    }
+
+    function escapeXmlExcel(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function colIndexToLetter(colIdx) {
+      let s = "";
+      let n = colIdx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function buildWorksheetXml(sheetName, headers, dataRows) {
+      const allRows = [headers, ...dataRows];
+      const maxCol = Math.max(headers.length - 1, 0);
+      const lastRef = `${colIndexToLetter(maxCol)}${Math.max(allRows.length, 1)}`;
+
+      const rowsXml = allRows.map((row, rIdx) => {
+        const rowNum = rIdx + 1;
+        const isHeader = rIdx === 0;
+        const cellsXml = row.map((cellVal, cIdx) => {
+          const ref = `${colIndexToLetter(cIdx)}${rowNum}`;
+          const strVal = String(cellVal == null ? "" : cellVal).trim();
+          const numVal = !isHeader && strVal !== "" && /^-?\d+(\.\d+)?$/.test(strVal) ? Number(strVal) : NaN;
+          if (!isNaN(numVal)) {
+            return `<c r="${ref}" s="2"><v>${numVal}</v></c>`;
+          }
+          const styleIdx = isHeader ? "1" : "2";
+          return `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t>${escapeXmlExcel(strVal)}</t></is></c>`;
+        }).join("");
+        return `<row r="${rowNum}"${isHeader ? ' ht="24" customHeight="1"' : ""}>${cellsXml}</row>`;
+      }).join("");
+
+      const colsXml = headers.map((h, i) => {
+        const w = Math.min(Math.max(String(h).length + 6, 14), 38);
+        return `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`;
+      }).join("");
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <dimension ref="A1:${lastRef}"/>
+  <sheetViews>
+    <sheetView workbookViewId="0">
+      <pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <sheetFormatPr defaultRowHeight="19"/>
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml}</sheetData>
+  <autoFilter ref="A1:${lastRef}"/>
+</worksheet>`;
+    }
+
+    function createZipUint8Array(files) {
+      const encoder = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        crcTable[i] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[i]) & 0xff];
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      files.forEach((f) => {
+        const nameBytes = encoder.encode(f.name);
+        const dataBytes = encoder.encode(f.content);
+        const crc = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      });
+
+      const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      const totalSize = offset + centralSize + eocd.length;
+      const out = new Uint8Array(totalSize);
+      let pos = 0;
+      localParts.forEach((p) => { out.set(p, pos); pos += p.length; });
+      centralParts.forEach((p) => { out.set(p, pos); pos += p.length; });
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function exportResearchExcel() {
+      const rows = getFilteredReports();
+      if (!rows.length) {
+        showToast("No saved reports to export to Excel.");
+        return;
+      }
+
+      const { headers, dataRows } = buildResearchRowsData(rows);
+
+      const total = rows.length;
+      const normalCount = rows.filter((r) => r.isNormalStudy).length;
+      const abnormalCount = total - normalCount;
+      const efVals = rows.map((r) => parseFloat((r.measurements && r.measurements.m_ef) || "")).filter((n) => !isNaN(n));
+      const meanEf = efVals.length ? (efVals.reduce((a, b) => a + b, 0) / efVals.length).toFixed(1) : "N/A";
+      const lvedVals = rows.map((r) => parseFloat((r.measurements && r.measurements.m_lved) || "")).filter((n) => !isNaN(n));
+      const meanLved = lvedVals.length ? (lvedVals.reduce((a, b) => a + b, 0) / lvedVals.length).toFixed(1) : "N/A";
+
+      const summaryHeaders = ["Metric", "Value"];
+      const summaryRows = [
+        ["Export Date", new Date().toLocaleDateString("en-US")],
+        ["Total Exported Reports", String(total)],
+        ["Normal Echo Studies", String(normalCount)],
+        ["Abnormal Studies", String(abnormalCount)],
+        ["Mean EF (%)", String(meanEf)],
+        ["Mean LVED (mm)", String(meanLved)]
+      ];
+
+      const sheet1Xml = buildWorksheetXml("Echo Reports", headers, dataRows);
+      const sheet2Xml = buildWorksheetXml("Summary", summaryHeaders, summaryRows);
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Echo Reports" sheetId="1" r:id="rId1"/>
+    <sheet name="Summary" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`;
+
+      const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF102A43"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFD9E2EC"/></left>
+      <right style="thin"><color rgb="FFD9E2EC"/></right>
+      <top style="thin"><color rgb="FFD9E2EC"/></top>
+      <bottom style="thin"><color rgb="FFD9E2EC"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" wrapText="1"/>
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">
+      <alignment vertical="top" wrapText="1"/>
+    </xf>
+  </cellXfs>
+</styleSheet>`;
+
+      const zipBytes = createZipUint8Array([
+        { name: "[Content_Types].xml", content: contentTypesXml },
+        { name: "_rels/.rels", content: rootRelsXml },
+        { name: "xl/workbook.xml", content: workbookXml },
+        { name: "xl/_rels/workbook.xml.rels", content: workbookRelsXml },
+        { name: "xl/styles.xml", content: stylesXml },
+        { name: "xl/worksheets/sheet1.xml", content: sheet1Xml },
+        { name: "xl/worksheets/sheet2.xml", content: sheet2Xml }
+      ]);
+
+      const blob = new Blob([zipBytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Echo_Research_Data_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${rows.length} report(s) to Excel (.xlsx).`);
+    }
+
+    function importReportsJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) {
+            showToast("Invalid backup file format.");
+            return;
+          }
+          const existing = getReportsList();
+          const map = new Map();
+          existing.forEach((item) => map.set(item.id, item));
+          imported.forEach((item) => {
+            if (item && item.id) map.set(item.id, item);
+          });
+          const merged = Array.from(map.values()).sort((a, b) =>
+            String(b.savedAt || "").localeCompare(String(a.savedAt || ""))
+          );
+          setReportsList(merged);
+          renderArchive();
+          showToast(`Imported ${imported.length} report(s).`);
+        } catch (err) {
+          showToast("Could not read JSON backup.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetToNormal(askConfirm = false) {
+      if (askConfirm && !confirm("Reset all fields and measurements back to the Normal template?")) {
+        return;
+      }
+      activeReportId = null;
+      manualDateOverride = false;
+      document.getElementById("patientName").value = "";
+      document.getElementById("reqDoctor").value = "";
+      document.getElementById("patientAge").value = "";
+      document.getElementById("patientGender").value = "";
+      setChronicConditionsUI(null);
+
+      const defKey = getDefaultTemplateKey();
+      const defTpl = getAllTemplates()[defKey] || REPORT_TEMPLATES.standard_normal;
+      document.querySelectorAll(".measure-input").forEach((inp) => {
+        inp.value = Object.prototype.hasOwnProperty.call(defTpl.measurements, inp.id)
+          ? defTpl.measurements[inp.id]
+          : (inp.dataset.default || "");
+        checkRange(inp);
+      });
+
+      Object.keys(NORMAL_TEXT).forEach((id) => {
+        document.getElementById(id).textContent =
+          (defTpl.sections && Object.prototype.hasOwnProperty.call(defTpl.sections, id))
+            ? defTpl.sections[id]
+            : NORMAL_TEXT[id];
+      });
+      const tplSelect = document.getElementById("templateSelect");
+      if (tplSelect) tplSelect.value = defKey;
+
+      setTodayDates(true);
+      document.getElementById("patientName").focus();
+    }
+
+    function printOnly() {
+      setTodayDates(false);
+      autoResetPending = false;
+      window.print();
+    }
+
+    function printAndReset() {
+      setTodayDates(false);
+      const saved = saveCurrentReport(false);
+      autoResetPending = true;
+      window.print();
+      setTimeout(() => {
+        if (autoResetPending) {
+          autoResetPending = false;
+          resetToNormal(false);
+          showToast(saved ? "Printed, saved report & reset sheet." : "Printed & reset sheet.");
+        }
+      }, 600);
+    }
+
+    window.addEventListener("beforeprint", () => {
+      setTodayDates(false);
+    });
+
+    window.addEventListener("afterprint", () => {
+      if (autoResetPending) {
+        autoResetPending = false;
+        resetToNormal(false);
+        showToast("Printed, saved report & reset sheet.");
+      }
+    });
+
+
+    const REPORT_TEMPLATES = {
+      standard_normal: {
+        name: "Standard Normal Echo",
+        measurements: {
+          m_aorta: "32",
+          m_av: "17",
+          m_ra: "19",
+          m_la: "35",
+          m_rv: "14",
+          m_ivsd: "10",
+          m_lved: "45",
+          m_lves: "32",
+          m_pwt: "8",
+          m_ef: "65",
+          m_fs: ""
+        },
+        sections: {
+          sec_lv: "Normal LV size and dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function",
+          sec_la: "Normal structure and function",
+          sec_rv: "Normal RV size and dimension, Normal RV wall motion at rest, Normal RV systolic function. TAPSE=2.0cm",
+          sec_ra: "Normal structure and function",
+          sec_aorta_pulm: "Normal in size and dimension, no lesion",
+          sec_mv: "normal in structure and function",
+          sec_tv: "normal in structure and function",
+          sec_av: "tri-leaflet, with normal leaflet excursion, no evidence of AS or AR",
+          sec_pv: "structurally normal, with normal leaflet excursion, no evidence PS or PR.",
+          sec_peri: "Normal in thickness. No pericardial effusion.",
+          sec_shunts: "No shunts or congenital lesions.",
+          sec_conclusion: "Normal echo and doppler study"
+        }
+      },
+      hypertensive_lvh: {
+        name: "Hypertensive / Concentric LVH",
+        measurements: {
+          m_aorta: "35",
+          m_av: "18",
+          m_ra: "19",
+          m_la: "39",
+          m_rv: "15",
+          m_ivsd: "13",
+          m_lved: "47",
+          m_lves: "30",
+          m_pwt: "12",
+          m_ef: "62",
+          m_fs: "36%"
+        },
+        sections: {
+          sec_lv: "Concentric left ventricular hypertrophy (LVH), normal LV cavity dimension, No RWMA, preserved LV systolic function, Grade I LV diastolic dysfunction",
+          sec_la: "Mildly dilated LA with preserved function",
+          sec_rv: "Normal RV size and dimension, Normal RV wall motion at rest, Normal RV systolic function. TAPSE=2.1cm",
+          sec_ra: "Normal structure and function",
+          sec_aorta_pulm: "Normal in size and dimension, mild aortic root prominence",
+          sec_mv: "thickened leaflets, trace to mild mitral regurgitation (MR)",
+          sec_tv: "normal in structure and function",
+          sec_av: "tri-leaflet, with normal leaflet excursion, no evidence of AS or AR",
+          sec_pv: "structurally normal, with normal leaflet excursion, no evidence PS or PR.",
+          sec_peri: "Normal in thickness. No pericardial effusion.",
+          sec_shunts: "No shunts or congenital lesions.",
+          sec_conclusion: "Concentric LVH with Grade I diastolic dysfunction and preserved LV systolic function (EF 62%)"
+        }
+      },
+      hfref_reduced_ef: {
+        name: "HFrEF / Reduced LV Function",
+        measurements: {
+          m_aorta: "33",
+          m_av: "18",
+          m_ra: "20",
+          m_la: "42",
+          m_rv: "16",
+          m_ivsd: "10",
+          m_lved: "58",
+          m_lves: "46",
+          m_pwt: "9",
+          m_ef: "38",
+          m_fs: "21%"
+        },
+        sections: {
+          sec_lv: "Dilated LV cavity, global hypokinesia / regional wall motion abnormality, reduced LV systolic function (EF 38%), impaired LV relaxation",
+          sec_la: "Dilated LA",
+          sec_rv: "Normal RV size and dimension, preserved RV systolic function. TAPSE=1.9cm",
+          sec_ra: "Normal structure and function",
+          sec_aorta_pulm: "Normal in size and dimension, no lesion",
+          sec_mv: "mild to moderate functional mitral regurgitation (MR)",
+          sec_tv: "mild tricuspid regurgitation (TR)",
+          sec_av: "tri-leaflet, no significant AS or AR",
+          sec_pv: "structurally normal, no evidence PS or PR.",
+          sec_peri: "Normal in thickness. No pericardial effusion.",
+          sec_shunts: "No shunts or congenital lesions.",
+          sec_conclusion: "Reduced LV systolic function (EF 38%) with LV dilatation and mild-moderate functional MR"
+        }
+      },
+      valvular_mr_tr: {
+        name: "MR & TR Follow-up",
+        measurements: {
+          m_aorta: "32",
+          m_av: "17",
+          m_ra: "23",
+          m_la: "41",
+          m_rv: "18",
+          m_ivsd: "10",
+          m_lved: "50",
+          m_lves: "33",
+          m_pwt: "8",
+          m_ef: "60",
+          m_fs: "34%"
+        },
+        sections: {
+          sec_lv: "Normal LV size and dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function",
+          sec_la: "Mildly dilated LA",
+          sec_rv: "Normal RV size, Normal RV systolic function. TAPSE=2.0cm",
+          sec_ra: "Mildly dilated RA",
+          sec_aorta_pulm: "Normal in size and dimension, no lesion",
+          sec_mv: "mild to moderate MR",
+          sec_tv: "mild to moderate TR",
+          sec_av: "tri-leaflet, with normal leaflet excursion, no evidence of AS or AR",
+          sec_pv: "structurally normal, with normal leaflet excursion, no evidence PS or PR.",
+          sec_peri: "Normal in thickness. No pericardial effusion.",
+          sec_shunts: "No shunts or congenital lesions.",
+          sec_conclusion: "Preserved LV systolic function (EF 60%) with mild-moderate MR and mild-moderate TR"
+        }
+      }
+    };
+
+    function switchTemplate(templateKey) {
+      const tpl = getAllTemplates()[templateKey];
+      if (!tpl) return;
+      const tplSelect = document.getElementById("templateSelect");
+      if (tplSelect) tplSelect.value = templateKey;
+
+      Object.entries(tpl.measurements).forEach(([id, val]) => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.value = val;
+          checkRange(inp);
+        }
+      });
+
+      Object.entries(tpl.sections).forEach(([id, text]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = text;
+        }
+      });
+
+      showToast(`Applied template: ${tpl.name}`);
+    }
+
+        
+    function applyDoctorDefaults() {
+      const nameInput = document.getElementById("patientName");
+      const reqDocInput = document.getElementById("reqDoctor");
+      if (reqDocInput) {
+        reqDocInput.value = "";
+      }
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.focus();
+      }
+    }
+
+    
+    const CUSTOM_TEMPLATES_KEY = "dr_ahmad_himdad_custom_templates_v1";
+    const DEFAULT_TEMPLATE_KEY = "dr_ahmad_himdad_default_template_v1";
+
+    function getCustomTemplates() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_TEMPLATES_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setCustomTemplates(obj) {
+      localStorage.setItem(CUSTOM_TEMPLATES_KEY, JSON.stringify(obj));
+    }
+
+    function getAllTemplates() {
+      return {
+        ...REPORT_TEMPLATES,
+        ...getCustomTemplates()
+      };
+    }
+
+    function getDefaultTemplateKey() {
+      try {
+        const saved = localStorage.getItem(DEFAULT_TEMPLATE_KEY);
+        const all = getAllTemplates();
+        if (saved && all[saved]) return saved;
+      } catch (e) {}
+      return "standard_normal";
+    }
+
+    function refreshTemplateSelectors(selectedKey = null) {
+      const all = getAllTemplates();
+      const defKey = getDefaultTemplateKey();
+      const tplSelect = document.getElementById("templateSelect");
+      const defSelect = document.getElementById("defaultTemplateSelect");
+      const currentVal = selectedKey || (tplSelect && tplSelect.value) || defKey;
+
+      const optionsHtml = Object.entries(all)
+        .map(([key, tpl]) => `<option value="${escapeHTML(key)}">${escapeHTML(tpl.name)}</option>`)
+        .join("");
+
+      if (tplSelect) {
+        tplSelect.innerHTML = optionsHtml;
+        tplSelect.value = all[currentVal] ? currentVal : defKey;
+      }
+      if (defSelect) {
+        defSelect.innerHTML = optionsHtml;
+        defSelect.value = defKey;
+      }
+
+      const statusEl = document.getElementById("defaultTemplateStatus");
+      if (statusEl && all[defKey]) {
+        statusEl.textContent = `Current default template: ${all[defKey].name}`;
+      }
+
+      const listEl = document.getElementById("templateManagerList");
+      if (listEl) {
+        const customKeys = Object.keys(getCustomTemplates());
+        listEl.innerHTML = Object.entries(all)
+          .map(([key, tpl]) => {
+            const isCustom = customKeys.includes(key);
+            const isDefault = key === defKey;
+            return `
+              <div class="template-list-item">
+                <div>
+                  <strong>${escapeHTML(tpl.name)}</strong>
+                  ${isDefault ? '<span class="pill normal-pill">Default</span>' : ""}
+                  ${isCustom ? '<span class="pill">Custom</span>' : '<span class="pill">Built-in</span>'}
+                </div>
+                <div class="row-actions">
+                  <button type="button" class="mini-btn load-btn" onclick="switchTemplate('${escapeHTML(key)}')">Apply</button>
+                  <button type="button" class="mini-btn" onclick="loadTemplateIntoManualEditor('${escapeHTML(key)}', ${isCustom ? 'true' : 'false'})">${isCustom ? 'Edit' : 'Clone & Edit'}</button>
+                  ${isCustom ? `<button type="button" class="mini-btn del-btn" onclick="deleteCustomTemplate('${escapeHTML(key)}')">Delete</button>` : ""}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    
+    const MANUAL_MEASURE_IDS = [
+      "m_aorta", "m_av", "m_ra", "m_la", "m_rv", "m_ivsd",
+      "m_lved", "m_lves", "m_pwt", "m_ef", "m_fs"
+    ];
+
+    function populateManualEditorFields(tpl, editKey = "", suggestedName = "") {
+      document.getElementById("editingTemplateKey").value = editKey || "";
+      document.getElementById("manualTplName").value = suggestedName || (tpl ? tpl.name : "");
+
+      MANUAL_MEASURE_IDS.forEach((mId) => {
+        const el = document.getElementById("man_" + mId);
+        if (el) {
+          el.value = (tpl && tpl.measurements && Object.prototype.hasOwnProperty.call(tpl.measurements, mId))
+            ? tpl.measurements[mId]
+            : "";
+        }
+      });
+
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById("man_" + secId);
+        if (el) {
+          el.value = (tpl && tpl.sections && Object.prototype.hasOwnProperty.call(tpl.sections, secId))
+            ? tpl.sections[secId]
+            : NORMAL_TEXT[secId];
+        }
+      });
+    }
+
+    
+    function openSelectedTemplateInEditor() {
+      const panel = document.getElementById("templateSettingsPanel");
+      if (panel && !panel.classList.contains("open")) {
+        panel.classList.add("open");
+      }
+      refreshTemplateSelectors();
+      const sel = document.getElementById("templateSelect");
+      const key = (sel && sel.value) || getDefaultTemplateKey();
+      const isCustom = Object.keys(getCustomTemplates()).includes(key);
+      loadTemplateIntoManualEditor(key, isCustom);
+      const editorCard = document.getElementById("manualEditorCard");
+      if (editorCard) {
+        editorCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function loadTemplateIntoManualEditor(key, isCustom = false) {
+      const tpl = getAllTemplates()[key];
+      if (!tpl) return;
+      const editKey = isCustom ? key : "";
+      const suggestedName = isCustom ? tpl.name : (tpl.name + " (Custom)");
+      populateManualEditorFields(tpl, editKey, suggestedName);
+      showToast(isCustom ? `Editing template: ${tpl.name}` : `Loaded copy of "${tpl.name}" to edit manually.`);
+      const editorCard = document.getElementById("manualEditorCard");
+      if (editorCard) {
+        editorCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const nameInput = document.getElementById("manualTplName");
+      if (nameInput) nameInput.focus();
+    }
+
+    function loadCurrentSheetIntoManualEditor() {
+      const measurements = {};
+      MANUAL_MEASURE_IDS.forEach((mId) => {
+        const inp = document.getElementById(mId);
+        measurements[mId] = inp ? inp.value : "";
+      });
+      const sections = {};
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById(secId);
+        sections[secId] = el ? el.textContent.trim() : NORMAL_TEXT[secId];
+      });
+      populateManualEditorFields({ name: "", measurements, sections }, "", "");
+      showToast("Copied current sheet values into manual editor.");
+    }
+
+    
+    function wipeManualEditorCompletely() {
+      document.getElementById("editingTemplateKey").value = "";
+      document.getElementById("manualTplName").value = "";
+      MANUAL_MEASURE_IDS.forEach((mId) => {
+        const el = document.getElementById("man_" + mId);
+        if (el) el.value = "";
+      });
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById("man_" + secId);
+        if (el) el.value = "";
+      });
+      showToast("Cleared all fields in the template editor.");
+    }
+
+    function clearManualEditor() {
+      populateManualEditorFields(REPORT_TEMPLATES.standard_normal, "", "");
+      showToast("Cleared manual template editor.");
+    }
+
+    function saveManualTemplate() {
+      const nameInp = document.getElementById("manualTplName");
+      const name = (nameInp ? nameInp.value : "").trim();
+      if (!name) {
+        showToast("Please enter a template name.");
+        return;
+      }
+
+      const measurements = {};
+      MANUAL_MEASURE_IDS.forEach((mId) => {
+        const el = document.getElementById("man_" + mId);
+        measurements[mId] = el ? el.value.trim() : "";
+      });
+
+      const sections = {};
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById("man_" + secId);
+        sections[secId] = el ? el.value.trim() : NORMAL_TEXT[secId];
+      });
+
+      const existingKey = document.getElementById("editingTemplateKey").value.trim();
+      const custom = getCustomTemplates();
+      const key = existingKey || ("custom_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString(36));
+
+      custom[key] = {
+        name,
+        measurements,
+        sections
+      };
+      setCustomTemplates(custom);
+      document.getElementById("editingTemplateKey").value = key;
+      refreshTemplateSelectors(key);
+      switchTemplate(key);
+      showToast(existingKey ? `Saved changes to template: ${name}` : `Saved & applied new template: ${name}`);
+    }
+
+    function toggleTemplateSettings() {
+      const panel = document.getElementById("templateSettingsPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        refreshTemplateSelectors();
+        const activeKey = (document.getElementById("templateSelect") && document.getElementById("templateSelect").value) || getDefaultTemplateKey();
+        const customKeys = Object.keys(getCustomTemplates());
+        loadTemplateIntoManualEditor(activeKey, customKeys.includes(activeKey));
+      }
+    }
+
+    function saveDefaultTemplateSetting() {
+      const defSelect = document.getElementById("defaultTemplateSelect");
+      if (!defSelect) return;
+      localStorage.setItem(DEFAULT_TEMPLATE_KEY, defSelect.value);
+      refreshTemplateSelectors();
+      showToast("Saved default template setting.");
+    }
+
+    function saveCurrentAsTemplate() {
+      const nameInp = document.getElementById("newTemplateNameInput");
+      const name = (nameInp ? nameInp.value : "").trim();
+      if (!name) {
+        showToast("Enter a name for the new template.");
+        return;
+      }
+
+      const measurements = {};
+      document.querySelectorAll(".measure-input").forEach((inp) => {
+        measurements[inp.id] = inp.value;
+      });
+
+      const sections = {};
+      Object.keys(NORMAL_TEXT).forEach((secId) => {
+        const el = document.getElementById(secId);
+        if (el) sections[secId] = el.textContent.trim();
+      });
+
+      const key = "custom_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString(36);
+      const custom = getCustomTemplates();
+      custom[key] = {
+        name,
+        measurements,
+        sections
+      };
+      setCustomTemplates(custom);
+      if (nameInp) nameInp.value = "";
+      refreshTemplateSelectors(key);
+      showToast(`Saved template: ${name}`);
+    }
+
+    function deleteCustomTemplate(key) {
+      const custom = getCustomTemplates();
+      if (!custom[key]) return;
+      delete custom[key];
+      setCustomTemplates(custom);
+      if (getDefaultTemplateKey() === key) {
+        localStorage.removeItem(DEFAULT_TEMPLATE_KEY);
+      }
+      refreshTemplateSelectors("standard_normal");
+      showToast("Custom template deleted.");
+    }
+
+
+
+    // Initialize on load
+
+    // Ensure "Dr. Himdad Custom Normal" template is created, selected, and applied cleanly
+    (function ensureInitialCustomTemplate() {
+      try {
+        const custom = getCustomTemplates();
+        const presetKey = "custom_dr_himdad_normal_preset";
+        const presetData = {
+          name: "Dr. Himdad Custom Normal",
+          measurements: {
+            m_aorta: "32",
+            m_av: "17",
+            m_ra: "19",
+            m_la: "35",
+            m_rv: "14",
+            m_ivsd: "10",
+            m_lved: "45",
+            m_lves: "32",
+            m_pwt: "8",
+            m_ef: "65",
+            m_fs: ""
+          },
+          sections: {
+            sec_lv: "Normal LV size and dimension, No RWMA, Normal LV systolic function, Normal LV diastolic function",
+            sec_la: "Normal structure and function",
+            sec_rv: "Normal RV size and dimension, Normal RV wall motion at rest, Normal RV systolic function. TAPSE=2.0cm",
+            sec_ra: "Normal structure and function",
+            sec_aorta_pulm: "Normal in size and dimension, no lesion",
+            sec_mv: "normal in structure and function",
+            sec_tv: "normal in structure and function",
+            sec_av: "tri-leaflet, with normal leaflet excursion, no evidence of AS or AR",
+            sec_pv: "structurally normal, with normal leaflet excursion, no evidence PS or PR.",
+            sec_peri: "Normal in thickness. No pericardial effusion.",
+            sec_shunts: "No shunts or congenital lesions.",
+            sec_conclusion: "Normal echo and doppler study"
+          }
+        };
+
+        if (!custom[presetKey]) {
+          custom[presetKey] = presetData;
+          setCustomTemplates(custom);
+        }
+
+        if (!localStorage.getItem(DEFAULT_TEMPLATE_KEY)) {
+          localStorage.setItem(DEFAULT_TEMPLATE_KEY, presetKey);
+        }
+      } catch (e) {}
+    })();
+
+    refreshTemplateSelectors(getDefaultTemplateKey());
+    switchTemplate(getDefaultTemplateKey());
+    applyDoctorDefaults();
+    loadSavedLogo();
+    setTodayDates(true);
+    updateCountBadge();
+    document.querySelectorAll(".measure-input").forEach(checkRange);
+  </script>
+</body>
+</html>
